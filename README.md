@@ -28,7 +28,6 @@ If you don't want to install Python and pip, you can use the pre-compiled execut
    - Enable **Developer mode**
    - Click **Load unpacked** and select the `chrome-extension` folder inside the build output
 4. Run `SpotifyStreamCapture.exe` or `run.bat`
-5. Open `http://localhost:8765/capture`
 
 ### Building from Source
 
@@ -60,12 +59,6 @@ build.bat
 
 ```cmd
 run.bat
-```
-
-6. Open the capture page:
-
-```
-http://localhost:8765/capture
 ```
 
 ## Usage
@@ -209,7 +202,6 @@ After building, use `run.bat` to launch the server with a simple menu:
    ```
 
 2. Run `SpotifyStreamCapture.exe` (or `run.bat`)
-3. Open `http://localhost:8765/capture`
 
 This will close Chrome if it's running and relaunch it with the extension loaded.
 
