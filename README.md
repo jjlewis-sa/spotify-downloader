@@ -24,7 +24,7 @@ If you don't want to install Python and pip, download the pre-compiled zip:
 1. Download [SpotifyStreamCapture.zip](https://github.com/jjlewis-sa/spotify-downloader/releases/latest) from the Releases page
 2. Extract the archive to a folder
 3. Run `SpotifyStreamCapture.exe` or `run.bat`
-4. Open `http://localhost:8765/capture` in your browser (the capture page is served by the extension)
+4. Install the Chrome extension by running `install-extension.ps1` or manually loading it in Chrome extensions page.Choose Load Unpacked and select chrome-extension folder.
 
 > **Note:** `ffmpeg.exe` is included in the zip. No additional setup is needed.
 
