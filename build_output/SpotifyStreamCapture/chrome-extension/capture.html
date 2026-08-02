@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 1000px;
+            height: 750px;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #121212;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        h2 {
+            font-size: 18px;
+            color: #1db954;
+            margin-bottom: 4px;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            gap: 12px;
+            min-height: 0;
+        }
+        .panel-header {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b3b3b3;
+            padding: 10px 14px;
+            background: #252525;
+        }
+        .tracklist-panel {
+            flex: 2;
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 280px;
+        }
+        .section {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b3b3b3;
+            margin-bottom: 10px;
+        }
+        .track-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .track-art {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            background: #2a2a2a;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+        .track-details { flex: 1; min-width: 0; }
+        .track-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-artist {
+            font-size: 12px;
+            color: #b3b3b3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: #2a2a2a;
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #1db954;
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .status-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .status-value {
+            font-size: 13px;
+            font-weight: 600;
+            word-break: break-all;
+        }
+        .status-value.recording { color: #1db954; }
+        .status-value.idle { color: #b3b3b3; }
+        .status-value.error { color: #e91429; }
+        .status-value.success { color: #1db954; }
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-start {
+            background: #1db954;
+            color: #000;
+        }
+        .btn-start:hover:not(:disabled) { background: #1ed760; }
+        .btn-stop {
+            background: #e91429;
+            color: #fff;
+        }
+        .btn-stop:hover:not(:disabled) { background: #ff1a1a; }
+        button:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+        }
+        .log {
+            background: #0a0a0a;
+            border-radius: 8px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .log-entry { margin-bottom: 3px; }
+        .log-entry.info { color: #1db954; }
+        .log-entry.error { color: #e91429; }
+        .log-entry.warn { color: #e67e22; }
+        .hint {
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+        .hint:hover { color: #999; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-overlay.hidden { display: none; }
+        .modal-box {
+            background: #1e1e1e;
+            border-radius: 16px;
+            padding: 28px 24px 20px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .modal-box h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .modal-box p {
+            font-size: 13px;
+            color: #b3b3b3;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .modal-box .btn-tip {
+            display: inline-block;
+            background: #1db954;
+            color: #000;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 8px;
+        }
+        .modal-box .btn-tip:hover { background: #1ed760; }
+        .modal-box .btn-dismiss {
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: #888;
+            border: none;
+            padding: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .modal-box .btn-dismiss:hover { color: #fff; }
+        .url-bar {
+            display: flex;
+            gap: 8px;
+        }
+        .url-bar input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #121212;
+            color: #fff;
+            font-size: 12px;
+        }
+        .btn-spotify {
+            background: #1ed760;
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-tip {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4);
+        }
+        .btn-tip:hover {
+            background: linear-gradient(135deg, #ffed4a, #ffa500);
+            box-shadow: 0 6px 16px rgba(255, 140, 0, 0.6);
+        }
+        .song-list {
+            flex: 1;
+            max-height: none;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .song-list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-bottom: 1px solid #2a2a2a;
+            align-items: center;
+        }
+        .song-list-item:hover {
+            background: #2a2a2a;
+        }
+        .song-list-item .track-num {
+            color: #666;
+            width: 24px;
+            flex-shrink: 0;
+        }
+        .song-list-item .track-name {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 8px;
+        }
+        .song-list-item .track-artist {
+            color: #b3b3b3;
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 8px;
+        }
+        .song-list-item .track-duration {
+            color: #666;
+            width: 40px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            background: #333;
+            color: #fff;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: normal;
+            width: 200px;
+            line-height: 1.4;
+            position: absolute;
+            z-index: 100;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+        .tooltip .tooltip-text::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        .btn-help {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .btn-help:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <h2>Spotify Capture <button id="btnHelp" class="btn-help" title="Help">?</button></h2>
+    <a href="https://paybru.co.za/tip/easyappz" target="_blank" rel="noopener" class="btn-tip">If you like my app, please consider donating to support it.</a>
+
+    <div class="section">
+        <div class="section-title">Spotify URL</div>
+        <div class="url-bar">
+            <input id="playlistUrl" type="text" value="https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" placeholder="Paste Spotify playlist or album URL...">
+            <button id="btnGetTrackList" class="btn-spotify" style="background: #6a4c93;">Get Track List</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="tracklist-panel">
+            <div class="panel-header">Track List</div>
+            <div id="songList" class="song-list"></div>
+        </div>
+
+        <div class="side-panel">
+            <div class="section">
+                <div class="section-title">Now Playing</div>
+                <div class="track-info">
+                    <div id="trackArt" class="track-art"></div>
+                    <div class="track-details">
+                        <div id="trackName" class="track-name">No track</div>
+                        <div id="trackArtist" class="track-artist">-</div>
+                        <div id="progressBar" class="progress-bar-container">
+                            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div id="progressText" class="progress-text">0:00 / 0:00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Recording</div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">Status</div>
+                        <div id="recordStatus" class="status-value idle">Idle</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Received</div>
+                        <div id="bytesReceived" class="status-value">0 KB</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">File</div>
+                        <div id="fileName" class="status-value">-</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Server</div>
+                        <div id="serverStatus" class="status-value idle">Disconnected</div>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <span class="tooltip">
+                        <button id="btnStart" class="btn-start">Start</button>
+                        <span class="tooltip-text">Start recording the current track. If the song doesn't play, click Stop then Start again.</span>
+                    </span>
+                    <span class="tooltip">
+                        <button id="btnStop" class="btn-stop" disabled>Stop</button>
+                        <span class="tooltip-text">Stop recording and save the MP3 file. Deletes the partial file if cancelled.</span>
+                    </span>
+                    <span class="tooltip">
+                        <button id="btnRefreshTrack" class="btn-spotify" style="background: #1db954;">Refresh Track</button>
+                        <span class="tooltip-text">Refresh the now-playing info from Spotify if it's incorrect.</span>
+                    </span>
+                    <span class="tooltip">
+                        <button id="btnReloadSpotify" class="btn-spotify" style="background: #e67e22;">Reload Spotify</button>
+                        <span class="tooltip-text">Reload the Spotify tab and re-inject the content script if the extension stops responding.</span>
+                    </span>
+                </div>
+                <div id="autoRecordHint" class="hint">Auto-record: ON (click to toggle)</div>
+            </div>
+
+            <div class="section" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+                <div class="section-title">Log</div>
+                <div id="log" class="log"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="capture.js"></script>
+    <div id="tipModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>Support the Developer</h3>
+            <p>If you like my app, please consider donating to support it.</p>
+            <a href="https://paybru.co.za/tip/easyappz" target="_blank" rel="noopener" class="btn-tip">Tip via PayBru</a>
+            <button id="btnDismissTip" class="btn-dismiss">Maybe later</button>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal-overlay hidden">
+        <div class="modal-box" style="text-align: left; max-width: 420px;">
+            <h3 style="text-align: center;">Help</h3>
+            <div style="font-size: 12px; color: #ccc; line-height: 1.6;">
+                <p><strong style="color: #1db954;">Getting Started</strong></p>
+                <ol style="margin-left: 16px; margin-bottom: 10px;">
+                    <li>Open Spotify in Chrome and play a track</li>
+                    <li>Paste a playlist URL and click <strong>Get Track List</strong></li>
+                    <li>Click <strong>Start</strong> to begin recording</li>
+                    <li>Enable <strong>Auto-record</strong> to auto-advance through tracks</li>
+                </ol>
+                <p><strong style="color: #1db954;">Buttons</strong></p>
+                <ul style="margin-left: 16px; margin-bottom: 10px;">
+                    <li><strong>Start</strong> — Start recording the current track. If the song doesn't play, click <strong>Stop</strong> then <strong>Start</strong> again.</li>
+                    <li><strong>Stop</strong> — Stop recording and save as MP3. Deletes the partial file if cancelled.</li>
+                    <li><strong>Refresh Track</strong> — Refresh now-playing info from Spotify.</li>
+                    <li><strong>Reload Spotify</strong> — Reload the Spotify tab and re-inject the extension.</li>
+                </ul>
+                <p><strong style="color: #1db954;">Troubleshooting</strong></p>
+                <ul style="margin-left: 16px; margin-bottom: 10px;">
+                    <li>If tracks are skipped: make sure Spotify is playing and the extension is loaded</li>
+                    <li>If audio is missing: check that the capture tab has focus and isn't muted</li>
+                    <li>If the extension stops responding: use <strong>Reload Spotify</strong></li>
+                    <li>Server must be running on <strong>http://localhost:8765</strong></li>
+                </ul>
+                <p style="color: #888; font-size: 11px;">Tip: Keep Chrome open on the Spotify tab during recording for best results.</p>
+            </div>
+            <button id="btnDismissHelp" class="btn-dismiss" style="margin-top: 12px;">Close</button>
+        </div>
+    </div>
+</body>
+</html>
