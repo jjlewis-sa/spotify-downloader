@@ -17,10 +17,23 @@ Record Spotify playback through the Chrome browser and save tracks as MP3 files 
 
 ## Setup
 
+### Quick Start (Pre-compiled)
+
+If you don't want to install Python and pip, you can use the pre-compiled executable:
+
+1. Download the latest release from the `build_output/SpotifyStreamCapture/` folder
+2. Copy `ffmpeg.exe` into that folder
+3. Run `SpotifyStreamCapture.exe` or `run.bat`
+4. Open `http://localhost:8765/capture`
+
+### Building from Source
+
+If you want to build from source:
+
 1. Download ffmpeg:
    - Go to [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
    - Download the Windows build (e.g., `ffmpeg-release-essentials.zip` or `ffmpeg-release-gpl.zip`)
-   - Extract the archive and copy `ffmpeg.exe` to the project root folder (`C:\New_Projects\spotify-downloader\`)
+   - Extract the archive and copy `ffmpeg.exe` to the project root folder
 
 2. Install Python dependencies:
 
