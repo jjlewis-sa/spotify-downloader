@@ -11,30 +11,41 @@ Record Spotify playback through the Chrome browser and save tracks as MP3 files 
 ## Prerequisites
 
 - Python 3.9+
-- ffmpeg (must be available on `PATH` or placed next to the executable)
+- ffmpeg (download and extract to the project root, or add to `PATH`)
 - Chrome or Chromium
 - A Spotify account
 
 ## Setup
 
-1. Install Python dependencies:
+1. Download ffmpeg:
+   - Go to [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
+   - Download the Windows build (e.g., `ffmpeg-release-essentials.zip` or `ffmpeg-release-gpl.zip`)
+   - Extract the archive and copy `ffmpeg.exe` to the project root folder (`C:\New_Projects\spotify-downloader\`)
+
+2. Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Install the Chrome extension:
+3. Install the Chrome extension:
    - Open `chrome://extensions/`
    - Enable **Developer mode**
    - Click **Load unpacked** and select the `web_capture/extension` folder
 
-3. Start the server:
+4. Build the Windows executable:
 
-```bash
-python main.py
+```cmd
+build.bat
 ```
 
-4. Open the capture page:
+5. Run the server:
+
+```cmd
+run.bat
+```
+
+6. Open the capture page:
 
 ```
 http://localhost:8765/capture
@@ -134,7 +145,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback
 
 ### Option 1: Using `build.bat` (recommended)
 
-Run the one-click build script:
+Make sure `ffmpeg.exe` is in the project root folder, then run:
 
 ```cmd
 build.bat
@@ -143,9 +154,10 @@ build.bat
 This will:
 1. Install build dependencies
 2. Build the Chrome extension into `build_output/chrome-extension/`
-3. Merge source files into a single bundle
-4. Run PyInstaller to create the executable
-5. Assemble everything into `build_output/SpotifyStreamCapture/`
+3. Copy `ffmpeg.exe` into the build output
+4. Merge source files into a single bundle
+5. Run PyInstaller to create the executable
+6. Assemble everything into `build_output/SpotifyStreamCapture/`
 
 ### Option 2: Using `build.py`
 
@@ -194,8 +206,9 @@ This will close Chrome if it's running and relaunch it with the extension loaded
   - Check that the capture tab has focus and the audio isn't muted
 
 - **ffmpeg not found**
-  - Make sure `ffmpeg.exe` is in the same folder as the executable or on your system `PATH`
   - Download ffmpeg from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
+  - Extract the archive and copy `ffmpeg.exe` to the project root folder
+  - Or add ffmpeg to your system `PATH`
 
 - **Build fails with missing modules**
   - Ensure all dependencies are installed: `pip install -r requirements.txt` and `pip install -r requirements-build.txt`
