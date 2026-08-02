@@ -64,9 +64,12 @@ run.bat
 
 1. Open Spotify Web Player in a Chrome tab and log in.
 2. In the capture page, paste a playlist or album URL and click **Get Track List**.
-3. Click **Start** to begin recording the current track.
-4. With **Auto-record** enabled, the extension will automatically start recording each new track as Spotify advances.
-5. Click **Stop** to finish the current recording and save it as MP3.
+3. In Spotify, queue the playlist starting from the beginning (pause at the first track).
+4. Click **Start** to begin recording the current track.
+5. With **Auto-record** enabled, the extension will automatically start recording each new track as Spotify advances.
+6. Click **Stop** to finish the current recording and save it as MP3.
+
+> **Tip:** Queue your playlist in Spotify and pause at the first track before clicking **Start** in the capture page. This ensures recordings begin at the right track.
 
 ### Buttons
 
