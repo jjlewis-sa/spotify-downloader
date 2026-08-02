@@ -8,6 +8,7 @@ downloads/
 tmp/
 .spotify_cache
 ffmpeg-*/
+ffmpeg.exe
 *.wav
 web_capture/recordings/
 node_modules/

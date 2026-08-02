@@ -11,7 +11,7 @@ Record Spotify playback through the Chrome browser and save tracks as MP3 files 
 ## Prerequisites
 
 - Python 3.9+
-- ffmpeg (must be available on `PATH`)
+- ffmpeg (must be available on `PATH` or placed next to the executable)
 - Chrome or Chromium
 - A Spotify account
 
@@ -31,7 +31,7 @@ pip install -r requirements.txt
 3. Start the server:
 
 ```bash
-python web_capture/server.py
+python main.py
 ```
 
 4. Open the capture page:
@@ -75,10 +75,12 @@ Recordings are saved to the `downloads/` directory as MP3 files with embedded ID
 
 ```
 .
+├── main.py                    # Entry point — runs the WebSocket server
+├── config.py                  # Configuration (Spotify credentials, paths, bitrate)
+├── spotify_client.py          # Spotify Web API client (playlist/track resolution)
+├── server.py                  # (inside web_capture/) WebSocket server + MP3 conversion
 ├── web_capture/
 │   ├── server.py              # WebSocket server + MP3 conversion
-│   ├── config.py              # Spotify API credentials + settings
-│   ├── spotify_client.py      # Spotify Web API client
 │   ├── extension/
 │   │   ├── manifest.json      # Chrome extension manifest
 │   │   ├── background.js      # Extension background script
@@ -86,38 +88,84 @@ Recordings are saved to the `downloads/` directory as MP3 files with embedded ID
 │   │   ├── capture.js         # Capture page logic
 │   │   ├── capture.html       # Capture page UI
 │   │   ├── popup.html         # Extension popup UI
-│   │   └── popup.js           # Extension popup logic
+│   │   ├── popup.js           # Extension popup logic
+│   │   └── *.png              # Extension icons
 │   └── recordings/            # Temporary WebM recordings
 ├── downloads/                 # Final MP3 output
-├── requirements.txt           # Python dependencies
+├── build_output/              # Build output directory (gitignored)
+├── build.bat                  # Windows build script (one-click)
+├── build.py                   # Alternative PyInstaller build script
+├── merge_bundle.py            # Merges source files into a single bundle for PyInstaller
+├── hook-encodings.py          # PyInstaller hook for encodings module
+├── run.bat                    # Run the built executable with a menu
+├── install-extension.ps1      # PowerShell script to install the Chrome extension
+├── credentials.env            # Spotify API credentials (not committed)
+├── requirements.txt           # Python runtime dependencies
+├── requirements-build.txt     # Python build dependencies
+├── .gitignore                 # Git ignore rules
 └── README.md
 ```
 
 ## Configuration
 
-Edit `web_capture/config.py` to change the output directory, MP3 bitrate, or Spotify API credentials.
+Edit `config.py` or set environment variables / create a `credentials.env` file:
+
+| Variable | Description | Default |
+|---|---|---|
+| `SPOTIFY_CLIENT_ID` | Spotify API client ID | *(empty)* |
+| `SPOTIFY_CLIENT_SECRET` | Spotify API client secret | *(empty)* |
+| `SPOTIFY_REDIRECT_URI` | OAuth redirect URI | `http://127.0.0.1:8888/callback` |
+| `OUTPUT_DIR` | Directory for saved MP3s | `downloads` |
+| `MP3_BITRATE` | MP3 encoding bitrate | `192k` |
+| `TMP_DIR` | Temporary directory for recordings | `tmp` |
+| `VERBOSE` | Enable diagnostic logging | `false` |
+
+Create a `credentials.env` file in the project root:
+
+```
+SPOTIFY_CLIENT_ID=your_client_id
+SPOTIFY_CLIENT_SECRET=your_client_secret
+SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback
+```
+
+> **Note:** Recording and capture work without Spotify credentials. Credentials are only needed for fetching playlist/album/track metadata from the Spotify Web API.
 
 ## Building the Windows executable
 
-1. Install build dependencies:
+### Option 1: Using `build.bat` (recommended)
+
+Run the one-click build script:
+
+```cmd
+build.bat
+```
+
+This will:
+1. Install build dependencies
+2. Build the Chrome extension into `build_output/chrome-extension/`
+3. Merge source files into a single bundle
+4. Run PyInstaller to create the executable
+5. Assemble everything into `build_output/SpotifyStreamCapture/`
+
+### Option 2: Using `build.py`
 
 ```bash
 pip install -r requirements-build.txt
-```
-
-2. Run the build script:
-
-```bash
 python build.py
 ```
 
-3. The executable will be created at:
+The executable will be created at:
 
 ```
 dist/SpotifyStreamCapture.exe
 ```
 
-4. Place your `credentials.env` file next to the executable (or in the same folder) so the app can read your Spotify API credentials.
+### Option 3: Using `run.bat`
+
+After building, use `run.bat` to launch the server with a simple menu:
+1. Start server
+2. Install Chrome extension
+3. Exit
 
 ## Chrome Extension Setup
 
@@ -125,7 +173,7 @@ dist/SpotifyStreamCapture.exe
 2. Open `http://localhost:8765/capture`
 3. To install the Chrome extension, run:
 
-```
+```powershell
 powershell -ExecutionPolicy Bypass -File install-extension.ps1
 ```
 
@@ -146,9 +194,31 @@ This will close Chrome if it's running and relaunch it with the extension loaded
   - Check that the capture tab has focus and the audio isn't muted
 
 - **ffmpeg not found**
-  - Make sure `ffmpeg.exe` is in the same folder as `SpotifyStreamCapture.exe`
-  - Or add ffmpeg to your system PATH
+  - Make sure `ffmpeg.exe` is in the same folder as the executable or on your system `PATH`
+  - Download ffmpeg from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
+
+- **Build fails with missing modules**
+  - Ensure all dependencies are installed: `pip install -r requirements.txt` and `pip install -r requirements-build.txt`
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `spotipy` | Spotify Web API client |
+| `yt-dlp` | YouTube download backend (if used) |
+| `python-dotenv` | Environment variable loading from `.env` / `credentials.env` |
+| `sounddevice` | Audio capture |
+| `aiohttp` | Async HTTP/WebSocket server |
+| `mutagen` | MP3 ID3 tag embedding |
+| `numpy` | Numerical operations (sounddevice dependency) |
+| `charset-normalizer` | Character encoding detection |
 
 ## License
 
 MIT
+```
+
+Now let me fix the ffmpeg.exe git tracking issue and commit everything.
+<tool_call>todowrite
+<arg_key>todos</arg_key>
+<arg_value>[{"content": "Update README.md with accurate project structure and GitHub-friendly content", "priority": "high", "status": "completed"}, {"content": "Add ffmpeg.exe to .gitignore and remove from git tracking", "priority": "high", "status": "in_progress"}, {"content": "Commit changes and push to GitHub", "priority": "high", "status": "pending"}]
