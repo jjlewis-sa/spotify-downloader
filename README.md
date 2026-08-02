@@ -23,8 +23,12 @@ If you don't want to install Python and pip, you can use the pre-compiled execut
 
 1. Download the latest release from the `build_output/SpotifyStreamCapture/` folder
 2. Copy `ffmpeg.exe` into that folder
-3. Run `SpotifyStreamCapture.exe` or `run.bat`
-4. Open `http://localhost:8765/capture`
+3. Install the Chrome extension:
+   - Open `chrome://extensions/`
+   - Enable **Developer mode**
+   - Click **Load unpacked** and select the `chrome-extension` folder inside the build output
+4. Run `SpotifyStreamCapture.exe` or `run.bat`
+5. Open `http://localhost:8765/capture`
 
 ### Building from Source
 
@@ -194,13 +198,18 @@ After building, use `run.bat` to launch the server with a simple menu:
 
 ## Chrome Extension Setup
 
-1. Run `SpotifyStreamCapture.exe` (or `run.bat`)
-2. Open `http://localhost:8765/capture`
-3. To install the Chrome extension, run:
+1. Install the Chrome extension:
+   - Open `chrome://extensions/`
+   - Enable **Developer mode**
+   - Click **Load unpacked** and select the `chrome-extension` folder inside the build output
+   - Or run the install script:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File install-extension.ps1
-```
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File install-extension.ps1
+   ```
+
+2. Run `SpotifyStreamCapture.exe` (or `run.bat`)
+3. Open `http://localhost:8765/capture`
 
 This will close Chrome if it's running and relaunch it with the extension loaded.
 
