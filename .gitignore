@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+venv/
+downloads/
+tmp/
+.spotify_cache
+ffmpeg-*/
+*.wav
+web_capture/recordings/
+node_modules/
+build_output/
+dist/
+build/
